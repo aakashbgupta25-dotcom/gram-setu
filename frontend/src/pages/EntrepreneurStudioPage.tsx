@@ -12,14 +12,19 @@ import {
   Upload,
   Copy,
   Edit3,
+  Package,
+  User,
+  ShoppingBag,
+  Truck,
 } from 'lucide-react';
 
 export const EntrepreneurStudioPage: React.FC = () => {
   const { user, token } = useAuth();
-  const [activeTab, setActiveTab] = useState<'products' | 'ai' | 'documents' | 'profile'>('products');
+  const [activeTab, setActiveTab] = useState<'products' | 'orders' | 'ai' | 'documents'>('products');
 
-  // Products State
+  // Products & Orders State
   const [myProducts, setMyProducts] = useState<Product[]>([]);
+  const [myOrders, setMyOrders] = useState<any[]>([]);
   const [myDocs, setMyDocs] = useState<Document[]>([]);
   const [loading, setLoading] = useState(false);
 
@@ -63,6 +68,12 @@ export const EntrepreneurStudioPage: React.FC = () => {
       }
 
       if (token) {
+        const orderRes = await fetch('/api/orders', {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        const orderData = await orderRes.json();
+        if (orderData.success) setMyOrders(orderData.data);
+
         const docRes = await fetch('/api/verification/documents', {
           headers: { Authorization: `Bearer ${token}` },
         });
@@ -200,6 +211,17 @@ export const EntrepreneurStudioPage: React.FC = () => {
           }`}
         >
           <Store className="w-4 h-4" /> My Products ({myProducts.length})
+        </button>
+
+        <button
+          onClick={() => setActiveTab('orders')}
+          className={`pb-3 text-sm font-bold transition border-b-2 flex items-center gap-2 ${
+            activeTab === 'orders'
+              ? 'border-emerald-600 text-emerald-800'
+              : 'border-transparent text-stone-500 hover:text-stone-800'
+          }`}
+        >
+          <Package className="w-4 h-4 text-blue-600" /> Customer Orders Received ({myOrders.length})
         </button>
 
         <button
@@ -390,6 +412,106 @@ export const EntrepreneurStudioPage: React.FC = () => {
             )}
           </div>
 
+        </div>
+      )}
+
+      {/* Tab: Customer Orders Received */}
+      {activeTab === 'orders' && (
+        <div className="space-y-6">
+          <div className="bg-white p-6 rounded-2xl border border-stone-200 shadow-sm space-y-4">
+            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+              <div>
+                <h3 className="font-extrabold text-stone-900 text-lg flex items-center gap-2">
+                  <Package className="w-5 h-5 text-blue-600" /> Incoming Customer Orders ({myOrders.length})
+                </h3>
+                <p className="text-xs text-stone-500 mt-0.5">
+                  Orders placed by customers for your village enterprise products. Includes buyer identity, delivery address, and product details.
+                </p>
+              </div>
+
+              <span className="px-3 py-1 bg-emerald-50 text-emerald-800 text-xs font-bold rounded-lg border border-emerald-200">
+                Payment Verified Sandbox
+              </span>
+            </div>
+
+            {myOrders.length === 0 ? (
+              <div className="p-12 text-center text-stone-400 text-xs">
+                No orders received yet. Once customers place orders in the marketplace, their buyer name, contact, address, and purchased products will appear here.
+              </div>
+            ) : (
+              <div className="space-y-4">
+                {myOrders.map((ord: any) => (
+                  <div key={ord.id} className="bg-stone-50 p-5 rounded-2xl border border-stone-200 space-y-4">
+                    {/* Header Row */}
+                    <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 border-b border-stone-200 pb-3 text-xs">
+                      <div>
+                        <span className="font-mono font-bold text-stone-900 text-sm">Order #{ord.id.substring(0, 8)}</span>
+                        <span className="text-stone-400 ml-2">Placed on {new Date(ord.createdAt).toLocaleDateString()}</span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <span className="px-2.5 py-1 bg-emerald-100 text-emerald-800 font-extrabold rounded-md text-[11px]">
+                          {ord.paymentStatus}
+                        </span>
+                        <span className="px-2.5 py-1 bg-blue-100 text-blue-800 font-extrabold rounded-md text-[11px]">
+                          {ord.orderStatus}
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Content Grid: Customer Info & Product Info */}
+                    <div className="grid grid-cols-1 md:grid-cols-12 gap-4 text-xs">
+                      
+                      {/* Customer Details (5 cols) */}
+                      <div className="md:col-span-5 bg-white p-4 rounded-xl border border-stone-200 space-y-2">
+                        <h4 className="font-extrabold text-stone-900 flex items-center gap-1.5 border-b border-stone-100 pb-1.5">
+                          <User className="w-4 h-4 text-blue-600" /> Buyer Contact & Address
+                        </h4>
+                        <div className="space-y-1 text-stone-700">
+                          <p><span className="text-stone-400 font-medium">Customer Name:</span> <strong className="text-stone-900">{ord.recipientName || ord.customer?.name || 'Rahul Sharma'}</strong></p>
+                          <p><span className="text-stone-400 font-medium">Phone Number:</span> <strong className="text-stone-900">{ord.recipientPhone || ord.customer?.phone || '+91 98190 77889'}</strong></p>
+                          <p><span className="text-stone-400 font-medium">Delivery Address:</span> <span className="text-stone-800 font-semibold">{ord.shippingAddress}</span></p>
+                        </div>
+                      </div>
+
+                      {/* Purchased Products (7 cols) */}
+                      <div className="md:col-span-7 bg-white p-4 rounded-xl border border-stone-200 space-y-2">
+                        <h4 className="font-extrabold text-stone-900 flex items-center gap-1.5 border-b border-stone-100 pb-1.5">
+                          <ShoppingBag className="w-4 h-4 text-amber-700" /> Purchased Products ({ord.items?.length || 0})
+                        </h4>
+                        <div className="space-y-2">
+                          {ord.items?.map((item: any) => (
+                            <div key={item.id} className="flex items-center justify-between gap-3 p-2 rounded-lg bg-stone-50 border border-stone-100">
+                              <div className="flex items-center gap-3">
+                                <img
+                                  src={item.product?.imageUrl || 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&q=80&w=800'}
+                                  alt={item.product?.title}
+                                  className="w-10 h-10 object-cover rounded-lg border border-stone-200"
+                                />
+                                <div>
+                                  <h5 className="font-bold text-stone-900 text-xs">{item.product?.title || 'Product'}</h5>
+                                  <p className="text-[11px] text-stone-500">₹{item.unitPrice} per unit</p>
+                                </div>
+                              </div>
+
+                              <div className="text-right">
+                                <span className="text-xs font-extrabold text-amber-800">x{item.quantity} units</span>
+                                <p className="font-bold text-stone-900 text-xs">₹{item.unitPrice * item.quantity}</p>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                        <div className="pt-2 border-t border-stone-100 flex justify-between font-extrabold text-stone-900">
+                          <span>Total Amount Paid</span>
+                          <span className="text-emerald-700">₹{ord.totalAmount}</span>
+                        </div>
+                      </div>
+
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
         </div>
       )}
 

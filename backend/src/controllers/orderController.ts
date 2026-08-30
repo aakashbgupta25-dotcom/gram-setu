@@ -143,6 +143,7 @@ export const getMyOrders = async (req: AuthRequest, res: Response, next: NextFun
     const orders = await prisma.order.findMany({
       where: whereClause,
       include: {
+        customer: { select: { name: true, phone: true, email: true } },
         items: {
           include: { product: true },
         },

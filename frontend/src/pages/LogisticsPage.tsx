@@ -171,7 +171,32 @@ export const LogisticsPage: React.FC = () => {
                       {s.trackingStatus}
                     </span>
                   </div>
-                  <p className="text-xs text-stone-600 mt-1 font-medium">
+
+                  {/* Customer Name & Contact */}
+                  <div className="mt-2 text-xs font-bold text-stone-900 flex items-center gap-1.5">
+                    <User className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+                    <span>Customer: {s.order?.recipientName || s.order?.customer?.name || 'Rahul Sharma'}</span>
+                    {s.order?.recipientPhone && (
+                      <span className="text-[10px] text-stone-500 font-normal">({s.order.recipientPhone})</span>
+                    )}
+                  </div>
+
+                  {/* Ordered Products summary */}
+                  {s.order?.items && s.order.items.length > 0 && (
+                    <div className="mt-1.5 space-y-1">
+                      {s.order.items.map((item: any, idx: number) => (
+                        <div key={idx} className="flex items-center gap-2 text-[11px] text-stone-700 bg-stone-50 px-2 py-1 rounded-lg border border-stone-100">
+                          {item.product?.imageUrl && (
+                            <img src={item.product.imageUrl} alt="" className="w-5 h-5 object-cover rounded shrink-0" />
+                          )}
+                          <span className="font-semibold truncate">{item.product?.title || 'Product'}</span>
+                          <span className="font-extrabold text-blue-700 ml-auto">x{item.quantity}</span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  <p className="text-xs text-stone-600 mt-2 font-medium">
                     Route: <span className="font-bold">{s.originDistrict}</span> → <span className="font-bold">{s.destinationDistrict}</span>
                   </p>
                   <p className="text-[11px] text-stone-400 mt-0.5">Est. Delivery: {s.estimatedDelivery}</p>
@@ -192,17 +217,84 @@ export const LogisticsPage: React.FC = () => {
             <>
               {/* Timeline Header Card */}
               <div className="bg-white p-6 rounded-2xl border border-stone-200 shadow-sm space-y-6">
-                <div>
-                  <span className="text-[10px] font-bold text-blue-700 uppercase tracking-widest bg-blue-50 px-2 py-0.5 rounded border border-blue-200">
-                    Live Delivery Timeline
-                  </span>
-                  <h3 className="text-xl font-extrabold text-stone-900 mt-1">
-                    Shipment #{selectedShipment.id.substring(0, 8)}
-                  </h3>
-                  <p className="text-xs text-stone-500">
-                    Origin District: <span className="font-bold text-stone-800">{selectedShipment.originDistrict}</span> | Destination: <span className="font-bold text-stone-800">{selectedShipment.destinationDistrict}</span>
-                  </p>
+                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b border-stone-100 pb-4">
+                  <div>
+                    <span className="text-[10px] font-bold text-blue-700 uppercase tracking-widest bg-blue-50 px-2 py-0.5 rounded border border-blue-200">
+                      Live Delivery Timeline
+                    </span>
+                    <h3 className="text-xl font-extrabold text-stone-900 mt-1">
+                      Shipment #{selectedShipment.id.substring(0, 8)}
+                    </h3>
+                    <p className="text-xs text-stone-500">
+                      Origin: <span className="font-bold text-stone-800">{selectedShipment.originDistrict}</span> | Destination: <span className="font-bold text-stone-800">{selectedShipment.destinationDistrict}</span>
+                    </p>
+                  </div>
+
+                  <div className="text-right sm:text-right bg-stone-50 p-2.5 rounded-xl border border-stone-200 text-xs">
+                    <span className="text-[10px] text-stone-400 font-semibold uppercase block">Est. Delivery</span>
+                    <span className="font-extrabold text-stone-900">{selectedShipment.estimatedDelivery}</span>
+                  </div>
                 </div>
+
+                {/* Customer Details Box */}
+                <div className="bg-blue-50/50 p-4 rounded-xl border border-blue-100 space-y-1.5 text-xs">
+                  <h4 className="font-extrabold text-blue-950 flex items-center gap-1.5">
+                    <User className="w-4 h-4 text-blue-700" /> Customer & Delivery Contact Information
+                  </h4>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-stone-700 pt-1">
+                    <div>
+                      <span className="text-stone-400 font-medium">Customer Name: </span>
+                      <span className="font-extrabold text-stone-900">
+                        {selectedShipment.order?.recipientName || selectedShipment.order?.customer?.name || 'Rahul Sharma'}
+                      </span>
+                    </div>
+                    <div>
+                      <span className="text-stone-400 font-medium">Phone Number: </span>
+                      <span className="font-bold text-stone-900">
+                        {selectedShipment.order?.recipientPhone || selectedShipment.order?.customer?.phone || '+91 98190 77889'}
+                      </span>
+                    </div>
+                    <div className="sm:col-span-2">
+                      <span className="text-stone-400 font-medium">Shipping Address: </span>
+                      <span className="font-bold text-stone-900">
+                        {selectedShipment.order?.shippingAddress || 'Flat 402, Sai Heights, Baner, Pune, Maharashtra - 411045'}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Purchased Products Box */}
+                {selectedShipment.order?.items && selectedShipment.order.items.length > 0 && (
+                  <div className="bg-stone-50 p-4 rounded-xl border border-stone-200 space-y-2.5 text-xs">
+                    <h4 className="font-extrabold text-stone-900 flex items-center gap-1.5">
+                      <Package className="w-4 h-4 text-amber-700" /> Purchased Product Details ({selectedShipment.order.items.length})
+                    </h4>
+                    <div className="space-y-2">
+                      {selectedShipment.order.items.map((item: any, idx: number) => (
+                        <div key={idx} className="bg-white p-3 rounded-lg border border-stone-200 flex items-center justify-between gap-3">
+                          <div className="flex items-center gap-3">
+                            <img
+                              src={item.product?.imageUrl || 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&q=80&w=800'}
+                              alt={item.product?.title}
+                              className="w-12 h-12 object-cover rounded-lg border border-stone-200"
+                            />
+                            <div>
+                              <h5 className="font-bold text-stone-900">{item.product?.title || 'Rural Product'}</h5>
+                              <p className="text-[11px] text-stone-500">
+                                ₹{item.unitPrice || item.product?.price} per unit • Origin: {item.product?.originVillage || item.product?.originDistrict}
+                              </p>
+                            </div>
+                          </div>
+
+                          <div className="text-right">
+                            <span className="text-[10px] text-stone-400 uppercase font-semibold block">Quantity</span>
+                            <span className="font-extrabold text-amber-800 text-sm">{item.quantity} units</span>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
 
                 {/* Visual Milestone Step Bar */}
                 <div className="relative border-t border-stone-200 pt-6">
