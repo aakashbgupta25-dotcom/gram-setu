@@ -202,17 +202,27 @@ export const AdminPage: React.FC = () => {
               <div className="space-y-3">
                 {pendingProducts.map((p) => (
                   <div key={p.id} className="p-4 bg-stone-50 rounded-2xl border border-stone-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-                    <div className="space-y-1 text-xs">
-                      <span className="font-bold text-stone-900 text-sm">{p.title}</span>
-                      <p className="text-stone-500 font-medium">
-                        Category: {p.category} | Price: ₹{p.price} | Origin: {p.originVillage}, {p.originDistrict}
-                      </p>
-                      {p.entrepreneur && (
-                        <p className="text-emerald-700 font-semibold">Producer: {p.entrepreneur.businessName}</p>
-                      )}
+                    <div className="flex items-start gap-4">
+                      <img
+                        src={p.imageUrl || 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&q=80&w=800'}
+                        alt={p.title}
+                        className="w-20 h-20 object-cover rounded-xl border border-stone-300 shrink-0 shadow-sm"
+                      />
+                      <div className="space-y-1 text-xs">
+                        <span className="font-bold text-stone-900 text-sm">{p.title}</span>
+                        <p className="text-stone-500 font-medium">
+                          Category: {p.category} | Price: ₹{p.price} | Origin: {p.originVillage}, {p.originDistrict}
+                        </p>
+                        {p.description && (
+                          <p className="text-stone-600 line-clamp-2 mt-0.5">{p.description}</p>
+                        )}
+                        {p.entrepreneur && (
+                          <p className="text-emerald-700 font-semibold">Producer: {p.entrepreneur.businessName}</p>
+                        )}
+                      </div>
                     </div>
 
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2 shrink-0">
                       <button
                         onClick={() => handleVerifyProduct(p.id, 'VERIFIED')}
                         className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow transition flex items-center gap-1"
