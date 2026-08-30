@@ -17,7 +17,7 @@ export const CartCheckoutPage: React.FC<CartCheckoutPageProps> = ({
   onRemoveItem,
   onClearCart,
 }) => {
-  const { user, token } = useAuth();
+  const { user, token, switchRoleDemo } = useAuth();
   const navigate = useNavigate();
 
   // Checkout Form State
@@ -39,8 +39,10 @@ export const CartCheckoutPage: React.FC<CartCheckoutPageProps> = ({
     setError('');
 
     try {
-      if (!token) {
-        throw new Error('Please sign in or switch to Customer role to complete your order.');
+      let currentToken = token;
+      if (!currentToken) {
+        await switchRoleDemo('CUSTOMER');
+        currentToken = localStorage.getItem('gramsetu_token');
       }
 
       const body = {
@@ -53,14 +55,28 @@ export const CartCheckoutPage: React.FC<CartCheckoutPageProps> = ({
         recipientPhone,
       };
 
-      const response = await fetch('/api/orders', {
+      let response = await fetch('/api/orders', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
+          Authorization: `Bearer ${currentToken}`,
         },
         body: JSON.stringify(body),
       });
+
+      // If token was stale (e.g. after DB reseed), auto-refresh customer session & retry once
+      if (response.status === 401) {
+        await switchRoleDemo('CUSTOMER');
+        const refreshedToken = localStorage.getItem('gramsetu_token');
+        response = await fetch('/api/orders', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${refreshedToken}`,
+          },
+          body: JSON.stringify(body),
+        });
+      }
 
       const data = await response.json();
 

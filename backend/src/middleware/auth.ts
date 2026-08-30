@@ -2,6 +2,8 @@ import { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
 import { env } from '../config/env';
 
+import { prisma } from '../db/prisma';
+
 export type Role = 'CUSTOMER' | 'ENTREPRENEUR' | 'LOGISTICS' | 'ADMIN';
 
 export interface AuthRequest extends Request {
@@ -13,7 +15,7 @@ export interface AuthRequest extends Request {
   };
 }
 
-export const authenticateToken = (req: AuthRequest, res: Response, next: NextFunction) => {
+export const authenticateToken = async (req: AuthRequest, res: Response, next: NextFunction) => {
   const authHeader = req.headers['authorization'];
   const token = authHeader && authHeader.startsWith('Bearer ') ? authHeader.split(' ')[1] : null;
 
@@ -28,6 +30,12 @@ export const authenticateToken = (req: AuthRequest, res: Response, next: NextFun
       role: Role;
       name: string;
     };
+
+    const dbUser = await prisma.user.findUnique({ where: { id: decoded.id } });
+    if (!dbUser) {
+      return res.status(401).json({ success: false, message: 'Your session token has expired or is invalid. Please switch role or log in again.' });
+    }
+
     req.user = decoded;
     next();
   } catch (err) {
