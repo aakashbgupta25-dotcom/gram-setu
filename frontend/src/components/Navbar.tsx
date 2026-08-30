@@ -27,6 +27,7 @@ export const Navbar: React.FC<NavbarProps> = ({ cartCount }) => {
   const { user, logout } = useAuth();
   const { language, setLanguage, t } = useLanguage();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [userDropdownOpen, setUserDropdownOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const navigate = useNavigate();
 
@@ -186,27 +187,40 @@ export const Navbar: React.FC<NavbarProps> = ({ cartCount }) => {
 
             {/* User Account Dropdown */}
             {user ? (
-              <div className="relative group">
-                <button className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-stone-100 border border-stone-200 text-xs font-bold text-stone-800 hover:bg-stone-200 transition">
+              <div
+                className="relative"
+                onMouseLeave={() => setUserDropdownOpen(false)}
+              >
+                <button
+                  onClick={() => setUserDropdownOpen(!userDropdownOpen)}
+                  className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-stone-100 border border-stone-200 text-xs font-bold text-stone-800 hover:bg-stone-200 transition"
+                  title="Click to view profile / sign out"
+                >
                   <User className="w-4 h-4 text-amber-700" />
                   <span className="max-w-[110px] truncate">{user.name}</span>
                 </button>
-                <div className="absolute right-0 mt-2 w-52 bg-white rounded-xl shadow-xl border border-stone-200 py-2 hidden group-hover:block z-50">
-                  <div className="px-4 py-2 border-b border-stone-100">
-                    <p className="text-[10px] text-stone-400 font-semibold uppercase">Logged in as</p>
-                    <p className="text-xs font-extrabold text-stone-900 truncate">{user.name}</p>
-                    <p className="text-[10px] font-bold text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200 inline-block mt-1">
-                      {user.role}
-                    </p>
+
+                {userDropdownOpen && (
+                  <div className="absolute right-0 mt-2 w-56 bg-white rounded-xl shadow-xl border border-stone-200 py-2 z-50 animate-in fade-in duration-150">
+                    <div className="px-4 py-2 border-b border-stone-100">
+                      <p className="text-[10px] text-stone-400 font-semibold uppercase">Logged in as</p>
+                      <p className="text-xs font-extrabold text-stone-900 truncate">{user.name}</p>
+                      <p className="text-[10px] font-bold text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200 inline-block mt-1">
+                        {user.role}
+                      </p>
+                    </div>
+                    <button
+                      onClick={() => {
+                        setUserDropdownOpen(false);
+                        logout();
+                      }}
+                      className="w-full text-left px-4 py-2.5 text-xs font-semibold text-rose-600 hover:bg-rose-50 flex items-center gap-2 transition"
+                    >
+                      <LogOut className="w-3.5 h-3.5" />
+                      Sign Out Account
+                    </button>
                   </div>
-                  <button
-                    onClick={logout}
-                    className="w-full text-left px-4 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 flex items-center gap-2"
-                  >
-                    <LogOut className="w-3.5 h-3.5" />
-                    Sign Out Account
-                  </button>
-                </div>
+                )}
               </div>
             ) : (
               <Link
