@@ -25,7 +25,7 @@ export const MarketplacePage: React.FC<MarketplacePageProps> = ({ onAddToCart })
     'Handloom Textiles & Sarees',
   ];
 
-  const districts = ['ALL', 'Satara', 'Kolhapur', 'Ratnagiri', 'Solapur', 'Sindhudurg', 'Nashik'];
+  const districts = ['ALL', 'Satara', 'Kolhapur', 'Ratnagiri', 'Solapur', 'Sindhudurg', 'Nashik', 'Pune', 'Sangli', 'Nagpur', 'Ahmednagar', 'Aurangabad', 'Palghar', 'Amravati', 'Chandrapur'];
 
   useEffect(() => {
     fetchProducts();
